@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FRUITÉ - Fresh Fruit Store</title>
+
+<style>
+:root {
+    --green: #315d43;
+    --light: #eaf2e8;
+    --orange: #ef9852;
+    --cream: #fbf9f2;
+    --dark: #26352b;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: var(--cream);
+    color: var(--dark);
+}
+
+button {
+    border: none;
+    padding: 11px 16px;
+    border-radius: 8px;
+    background: var(--green);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 3px;
+}
+
+button:hover { opacity: .85; }
+
+input, select, textarea {
+    width: 100%;
+    padding: 11px;
+    margin: 7px 0 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+label {
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.hidden { display: none !important; }
+
+.logo {
+    font-size: 26px;
+    font-weight: bold;
+    color: var(--green);
+}
+
+.topbar {
+    background: white;
+    padding: 18px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+nav {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+nav button {
+    background: transparent;
+    color: var(--green);
+}
+
+.content { padding: 30px 6%; }
+
+.page, .admin-page { display: none; }
+
+.page.active, .admin-page.active { display: block; }
+
+.hero {
+    min-height: 290px;
+    border-radius: 20px;
+    padding: 45px;
+    display: flex;
+    align-items: center;
+    color: white;
+    background:
+        linear-gradient(90deg, #203c2ddd, #203c2d33),
+        url("https://images.unsplash.com/photo-1619566636858-adf3ef46400b?w=1400")
+        center/cover;
+}
+
+.hero h1 {
+    font-size: 40px;
+    color: white;
+    margin-bottom: 12px;
+}
+
+.hero p {
+    line-height: 1.7;
+    margin-bottom: 15px;
+}
+
+.orange {
+    background: var(--orange);
+    color: #38291f;
+}
+
+.danger { background: #c64b42; }
+
+.muted {
+    font-size: 13px;
+    color: #777;
+}
+
+.panel {
+    background: white;
+    padding: 22px;
+    border-radius: 14px;
+    margin-top: 18px;
+    box-shadow: 0 3px 15px #0000000b;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 18px;
+    margin: 20px 0;
+}
+
+.product-card {
+    background: white;
+    padding: 14px;
+    border-radius: 15px;
+    box-shadow: 0 3px 15px #0001;
+}
+
+.product-card img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.product-card h3 { margin: 10px 0; }
+
+.price {
+    color: var(--green);
+    font-size: 18px;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+.product-card button { width: 100%; }
+
+.toolbar {
+    display: flex;
+    gap: 10px;
+    margin: 18px 0;
+}
+
+.toolbar input { flex: 1; }
+
+.toolbar select { width: 190px; }
+
+.stat {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    border-left: 5px solid var(--green);
+}
+
+.stat p {
+    color: #777;
+    font-size: 13px;
+}
+
+.stat h2 {
+    color: var(--green);
+    margin-top: 10px;
+    font-size: 22px;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 600px;
+    margin-top: 15px;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+    font-size: 13px;
+}
+
+th {
+    background: var(--light);
+    color: var(--green);
+}
+
+.table-wrap { overflow-x: auto; }
+
+.small {
+    padding: 7px 10px;
+    font-size: 11px;
+}
+
+.admin-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 230px;
+    background: var(--green);
+    color: white;
+    padding: 22px 14px;
+    flex-shrink: 0;
+}
+
+.sidebar h2 {
+    color: white;
+    margin: 10px 5px 25px;
+}
+
+.sidebar button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    margin: 6px 0;
+}
+
+.sidebar button.selected,
+.sidebar button:hover {
+    background: #ffffff25;
+}
+
+.admin-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.admin-header {
+    background: white;
+    padding: 22px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.admin-content { padding: 25px; }
+
+.receipt {
+    background: white;
+    border: 1px dashed #aaa;
+    border-radius: 12px;
+    max-width: 520px;
+    padding: 25px;
+    margin: 20px auto;
+}
+
+.receipt-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 12px 0;
+    font-size: 14px;
+}
+
+.status {
+    display: inline-block;
+    background: #fff0d5;
+    color: #98601e;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+}
+
+.status.done {
+    background: #e3f4e4;
+    color: #287b42;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #777;
+}
+
+@media(max-width:750px) {
+    .admin-layout { display: block; }
+    .sidebar { width: 100%; }
+    .sidebar button {
+        display: inline-block;
+        width: auto;
+    }
+    .admin-content { padding: 15px; }
+    .hero { padding: 25px; }
+    .hero h1 { font-size: 29px; }
+    .toolbar { flex-direction: column; }
+    .toolbar select { width: 100%; }
+}
+
+@media print {
+    body * { visibility: hidden; }
+    #receipt, #receipt * { visibility: visible; }
+    #receipt {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        border: 0;
+    }
+    #receipt button { display: none; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN ADMIN -->
+<div id="loginPage" class="hidden"
+style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:#eaf2e8">
+
+<div class="panel" style="width:100%;max-width:400px;padding:30px">
+    <div class="logo">🍃 FRUITÉ</div>
+    <p class="muted">Halaman Administrator</p>
+    <br>
+    <h2>Login Admin</h2>
+    <br>
+
+    <label>Username</label>
+    <input id="username" placeholder="Username admin">
+
+    <label>Password</label>
+    <input id="password" type="password" placeholder="Password admin">
+
+    <button onclick="login()" style="width:100%">
+        Masuk sebagai Admin
+    </button>
+
+    <button class="orange" onclick="backToStore()" style="width:100%">
+        Kembali ke Toko
+    </button>
+
+    <p class="muted" style="margin-top:15px">
+        Akun demo: admin / admin123
+    </p>
+</div>
+</div>
+
+<!-- TOKO PEMBELI -->
+<div id="buyerApp">
+
+<header class="topbar">
+    <div class="logo">🍃 FRUITÉ</div>
+
+    <nav>
+        <button onclick="buyerPage('home')">Beranda</button>
+        <button onclick="buyerPage('products')">Produk</button>
+        <button onclick="buyerPage('cart')">Keranjang</button>
+        <button onclick="buyerPage('history')">Pesanan Saya</button>
+        <button onclick="openAdminLogin()">Admin</button>
+    </nav>
+</header>
+
+<!-- BERANDA -->
+<section id="home" class="page active">
+<div class="content">
+
+    <div class="hero">
+        <div>
+            <h1>Freshness You Can Taste!</h1>
+            <p>
+                Nikmati pilihan buah segar berkualitas
+                untuk menemani hidup sehat setiap hari.
+            </p>
+            <button class="orange" onclick="buyerPage('products')">
+                Belanja Sekarang
+            </button>
+        </div>
+    </div>
+
+    <h2 style="margin-top:25px">Kenapa Belanja di FRUITÉ?</h2>
+
+    <div class="grid">
+        <div class="panel">
+            <h3>🍎 Buah Pilihan</h3>
+            <p class="muted">Buah segar dan berkualitas.</p>
+        </div>
+
+        <div class="panel">
+            <h3>🌿 Harga Bersahabat</h3>
+            <p class="muted">Harga terjangkau untuk semua.</p>
+        </div>
+
+        <div class="panel">
+            <h3>🛒 Mudah Berbelanja</h3>
+            <p class="muted">Pesan buah secara praktis.</p>
+        </div>
+    </div>
+
+</div>
+</section>
+
+<!-- PRODUK -->
+<section id="products" class="page">
+<div class="content">
+
+    <h2>Fresh Fruit Collection</h2>
+    <p class="muted">Pilih buah favoritmu.</p>
+
+    <div class="toolbar">
+        <input id="searchProduct"
+        placeholder="Cari nama buah..."
+        oninput="renderProducts()">
+
+        <select id="categoryFilter" onchange="renderProducts()">
+            <option value="Semua">Semua Kategori</option>
+            <option>Buah Lokal</option>
+            <option>Buah Impor</option>
+            <option>Buah Tropis</option>
+        </select>
+    </div>
+
+    <div id="productGrid" class="grid"></div>
+
+</div>
+</section>
+
+<!-- KERANJANG -->
+<section id="cart" class="page">
+<div class="content">
+
+    <h2>Keranjang Belanja</h2>
+
+    <div class="panel">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Buah</th>
+                        <th>Harga</th>
+                        <th>Jumlah</th>
+                        <th>Subtotal</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="cartTable"></tbody>
+            </table>
+        </div>
+
+        <h3 id="cartTotal" style="text-align:right;margin:20px 0">
+            Total: Rp0
+        </h3>
+
+        <button onclick="buyerPage('checkout')">
+            Lanjut Checkout
+        </button>
+    </div>
+
+</div>
+</section>
+
+<!-- CHECKOUT -->
+<section id="checkout" class="page">
+<div class="content">
+
+    <h2>Checkout Pesanan</h2>
+
+    <div class="panel">
+
+        <label>Nama Pembeli</label>
+        <input id="buyerName" placeholder="Nama lengkap">
+
+        <label>Nomor Telepon</label>
+        <input id="buyerPhone" type="tel" placeholder="Nomor telepon">
+
+        <label>Alamat Pengiriman</label>
+        <textarea id="buyerAddress" rows="3"
+        placeholder="Alamat lengkap"></textarea>
+
+        <label>Metode Pembayaran</label>
+        <select id="paymentMethod" onchange="showPaymentInfo()">
+            <option value="Cash / COD">Cash / COD</option>
+            <option value="Transfer Bank">Transfer Bank</option>
+            <option value="QRIS (Simulasi)">QRIS (Simulasi)</option>
+        </select>
+
+        <div id="paymentInfo" class="panel"></div>
+
+        <div class="panel">
+            <h3>Ringkasan Pesanan</h3>
+            <div id="checkoutSummary"></div>
+            <h3 id="checkoutTotal"></h3>
+        </div>
+
+        <button onclick="placeOrder()">Konfirmasi Pesanan</button>
+        <button class="orange" onclick="buyerPage('cart')">Kembali</button>
+
+    </div>
+</div>
+</section>
+
+<!-- STRUK -->
+<section id="receiptPage" class="page">
+<div class="content">
+
+    <h2 style="text-align:center">Bukti Pembayaran</h2>
+
+    <div class="receipt" id="receipt">
+
+        <div style="text-align:center">
+            <h2>🍃 FRUITÉ</h2>
+            <p class="muted">FRESH FRUIT STORE</p>
+            <hr style="margin:15px 0">
+            <h3>STRUK PESANAN</h3>
+        </div>
+
+        <div class="receipt-line">
+            <span>Nomor Pesanan</span>
+            <b id="rId"></b>
+        </div>
+
+        <div class="receipt-line">
+            <span>Tanggal</span>
+            <b id="rDate"></b>
+        </div>
+
+        <div class="receipt-line">
+            <span>Nama</span>
+            <b id="rName"></b>
+        </div>
+
+        <div class="receipt-line">
+            <span>Telepon</span>
+            <b id="rPhone"></b>
+        </div>
+
+        <div class="receipt-line">
+            <span>Alamat</span>
+            <b id="rAddress"></b>
+        </div>
+
+        <div class="receipt-line">
+            <span>Pembayaran</span>
+            <b id="rPayment"></b>
+        </div>
+
+        <hr style="margin:15px 0">
+
+        <div id="rItems"></div>
+
+        <hr style="margin:15px 0">
+
+        <div class="receipt-line">
+            <b>Total Pembayaran</b>
+            <b id="rTotal"></b>
+        </div>
+
+        <p>Status:
+            <b id="rStatus" class="status">Menunggu Konfirmasi</b>
+        </p>
+
+        <p class="muted" style="text-align:center;margin-top:20px">
+            Terima kasih telah berbelanja di FRUITÉ!
+        </p>
+
+        <button onclick="window.print()" style="width:100%;margin-top:15px">
+            Cetak Struk
+        </button>
+
+    </div>
+
+    <div style="text-align:center">
+        <button onclick="buyerPage('products')">Belanja Lagi</button>
+        <button class="orange" onclick="buyerPage('history')">Riwayat Pesanan</button>
+    </div>
+
+</div>
+</section>
+
+<!-- RIWAYAT -->
+<section id="history" class="page">
+<div class="content">
+    <h2>Riwayat Pesanan</h2>
+    <div id="buyerHistory"></div>
+</div>
+</section>
+
+<footer>© 2026 FRUITÉ Fresh Fruit Store</footer>
+</div>
+
+<!-- DASHBOARD ADMIN -->
+<div id="adminApp" class="hidden">
+
+<div class="admin-layout">
+
+<aside class="sidebar">
+    <h2>🍃 FRUITÉ ADMIN</h2>
+
+    <button class="selected"
+    onclick="adminPage('dashboard',this)">📊 Dashboard</button>
+
+    <button onclick="adminPage('manageProducts',this)">🍎 Kelola Produk</button>
+
+    <button onclick="adminPage('manageOrders',this)">📦 Data Pesanan</button>
+
+    <button onclick="adminPage('expenses',this)">💸 Pengeluaran</button>
+
+    <button onclick="adminPage('reports',this)">📈 Laporan Keuangan</button>
+
+    <button onclick="logout()">🚪 Keluar Admin</button>
+</aside>
+
+<main class="admin-main">
+
+<header class="admin-header">
+    <div>
+        <h2 id="adminTitle">Dashboard</h2>
+        <p class="muted">Panel pengelolaan toko FRUITÉ</p>
+    </div>
+
+    <button class="orange" onclick="logout()">Kembali ke Toko</button>
+</header>
+
+<div class="admin-content">
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="admin-page active">
+
+    <h2>Ringkasan Toko</h2>
+
+    <div class="grid">
+
+        <div class="stat">
+            <p>Total Penjualan</p>
+            <h2 id="totalSales">Rp0</h2>
+        </div>
+
+        <div class="stat">
+            <p>Total Pengeluaran</p>
+            <h2 id="totalExpenses">Rp0</h2>
+        </div>
+
+        <div class="stat">
+            <p>Jumlah Pesanan</p>
+            <h2 id="totalOrders">0</h2>
+        </div>
+
+        <div class="stat">
+            <p>Keuntungan Bersih</p>
+            <h2 id="totalProfit">Rp0</h2>
+        </div>
+
+    </div>
+
+    <div class="panel">
+        <h3>Grafik Penjualan</h3>
+        <div id="salesChart"
+        style="height:170px;display:flex;align-items:end;gap:15px;padding:15px">
+        </div>
+    </div>
+
+    <div class="panel">
+        <h3>Pesanan Terbaru</h3>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nomor</th>
+                        <th>Pembeli</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="recentOrders"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+<!-- KELOLA PRODUK -->
+<section id="manageProducts" class="admin-page">
+
+    <h2>Manajemen Produk</h2>
+
+    <div class="panel">
+        <h3>Tambah / Edit Produk</h3>
+
+        <input type="hidden" id="editProductId">
+
+        <label>Nama Buah</label>
+        <input id="productName" placeholder="Contoh: Semangka">
+
+        <label>Kategori</label>
+        <select id="productCategory">
+            <option>Buah Lokal</option>
+            <option>Buah Impor</option>
+            <option>Buah Tropis</option>
+        </select>
+
+        <label>Harga (Rp)</label>
+        <input id="productPrice" type="number" min="1" placeholder="Harga">
+
+        <label>Stok</label>
+        <input id="productStock" type="number" min="0" placeholder="Jumlah stok">
+
+        <label>URL Foto Produk</label>
+        <input id="productImage" placeholder="https://...">
+
+        <button onclick="saveProduct()">Simpan Produk</button>
+        <button class="orange" onclick="clearProductForm()">Bersihkan Form</button>
+    </div>
+
+    <div class="panel">
+        <h3>Daftar Produk</h3>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nama</th>
+                        <th>Kategori</th>
+                        <th>Harga</th>
+                        <th>Stok</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="adminProductList"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+<!-- PESANAN -->
+<section id="manageOrders" class="admin-page">
+
+    <h2>Data Pesanan Pembeli</h2>
+
+    <div class="panel">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nomor</th>
+                        <th>Pembeli</th>
+                        <th>Produk</th>
+                        <th>Total</th>
+                        <th>Pembayaran</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="adminOrderList"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+<!-- PENGELUARAN -->
+<section id="expenses" class="admin-page">
+
+    <h2>Catatan Pengeluaran</h2>
+
+    <div class="panel">
+        <h3>Input Pengeluaran Baru</h3>
+
+        <label>Kategori Pengeluaran</label>
+        <select id="expenseCategory">
+            <option>Pembelian Stok Buah</option>
+            <option>Transportasi</option>
+            <option>Kemasan dan Plastik</option>
+            <option>Listrik dan Air</option>
+            <option>Gaji Karyawan</option>
+            <option>Sewa Toko</option>
+            <option>Peralatan Toko</option>
+            <option>Promosi</option>
+            <option>Lainnya</option>
+        </select>
+
+        <label>Keterangan</label>
+        <input id="expenseDescription" placeholder="Contoh: Pembelian 10 kg apel">
+
+        <label>Nominal Pengeluaran (Rp)</label>
+        <input id="expenseValue" type="number" min="1" placeholder="Nominal">
+
+        <button onclick="addExpense()">Simpan Pengeluaran</button>
+    </div>
+
+    <div class="panel">
+        <h3>Riwayat Pengeluaran</h3>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Kategori</th>
+                        <th>Keterangan</th>
+                        <th>Nominal</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="expenseHistory"></tbody>
+            </table>
+        </div>
+    </div>
+
+</section>
+
+<!-- LAPORAN -->
+<section id="reports" class="admin-page">
+
+    <h2>Laporan Keuangan</h2>
+
+    <div class="grid">
+
+        <div class="stat">
+            <p>Pemasukan</p>
+            <h2 id="reportSales">Rp0</h2>
+        </div>
+
+        <div class="stat">
+            <p>Pengeluaran</p>
+            <h2 id="reportCosts">Rp0</h2>
+        </div>
+
+        <div class="stat">
+            <p>Laba / Rugi</p>
+            <h2 id="reportBalance">Rp0</h2>
+        </div>
+
+    </div>
+
+    <div class="panel">
+        <h3>Rincian Laporan</h3>
+
+        <p id="reportOrderCount"></p>
+        <p id="reportExpenseCount"></p>
+        <p id="reportDate"></p>
+
+        <br>
+
+        <button onclick="window.print()">Cetak Laporan</button>
+    </div>
+
+</section>
+
+</div>
+</main>
+</div>
+</div>
+
+<script>
+
+// DATA PRODUK AWAL
+const defaultProducts = [
+{
+id:1,
+name:"Apel Merah",
+category:"Buah Impor",
+price:25000,
+stock:30,
+image:"https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=500"
+},
+{
+id:2,
+name:"Pisang",
+category:"Buah Lokal",
+price:18000,
+stock:40,
+image:"https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=500"
+},
+{
+id:3,
+name:"Jeruk",
+category:"Buah Lokal",
+price:20000,
+stock:35,
+image:"https://images.unsplash.com/photo-1547514701-42782101795e?w=500"
+},
+{
+id:4,
+name:"Mangga",
+category:"Buah Tropis",
+price:22000,
+stock:25,
+image:"https://images.unsplash.com/photo-1553279768-865429fa0078?w=500"
+},
+{
+id:5,
+name:"Anggur",
+category:"Buah Impor",
+price:45000,
+stock:20,
+image:"https://images.unsplash.com/photo-1537640538966-79f369143f8f?w=500"
+},
+{
+id:6,
+name:"Nanas",
+category:"Buah Tropis",
+price:15000,
+stock:28,
+image:"https://images.unsplash.com/photo-1550258987-190a2d41a8ba?w=500"
+}
+];
+
+// PENYIMPANAN DATA
+function loadData(key,fallback){
+try{
+const data=localStorage.getItem(key);
+return data?JSON.parse(data):fallback;
+}catch(error){
+return fallback;
+}
+}
+
+let products=loadData("fruiteProducts",defaultProducts);
+let orders=loadData("fruiteOrders",[]);
+let expenses=loadData("fruiteExpenses",[]);
+let cart=loadData("fruiteCart",[]);
+
+function saveAll(){
+localStorage.setItem("fruiteProducts",JSON.stringify(products));
+localStorage.setItem("fruiteOrders",JSON.stringify(orders));
+localStorage.setItem("fruiteExpenses",JSON.stringify(expenses));
+localStorage.setItem("fruiteCart",JSON.stringify(cart));
+}
+
+function rupiah(number){
+return "Rp"+Number(number).toLocaleString("id-ID");
+}
+
+function safe(value){
+return String(value??"").replace(/[&<>"']/g,char=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#039;"
+})[char]);
+}
+
+// LOGIN ADMIN
+function openAdminLogin(){
+document.getElementById("buyerApp").classList.add("hidden");
+document.getElementById("adminApp").classList.add("hidden");
+document.getElementById("loginPage").classList.remove("hidden");
+document.getElementById("username").value="";
+document.getElementById("password").value="";
+}
+
+function backToStore(){
+document.getElementById("loginPage").classList.add("hidden");
+document.getElementById("adminApp").classList.add("hidden");
+document.getElementById("buyerApp").classList.remove("hidden");
+}
+
+function login(){
+const user=document.getElementById("username").value.trim();
+const pass=document.getElementById("password").value;
+
+if(user==="admin"&&pass==="admin123"){
+document.getElementById("loginPage").classList.add("hidden");
+document.getElementById("buyerApp").classList.add("hidden");
+document.getElementById("adminApp").classList.remove("hidden");
+refreshAdmin();
+}else{
+alert("Username atau password salah!");
+}
+}
+
+function logout(){
+document.getElementById("adminApp").classList.add("hidden");
+document.getElementById("buyerApp").classList.remove("hidden");
+renderProducts();
+}
+
+// NAVIGASI PEMBELI
+function buyerPage(page){
+document.querySelectorAll("#buyerApp .page").forEach(p=>p.classList.remove("active"));
+document.getElementById(page).classList.add("active");
+
+if(page==="cart")renderCart();
+if(page==="checkout")renderCheckout();
+if(page==="history")renderHistory();
+}
+
+// NAVIGASI ADMIN
+function adminPage(page,button){
+document.querySelectorAll(".admin-page").forEach(p=>p.classList.remove("active"));
+document.getElementById(page).classList.add("active");
+
+document.querySelectorAll(".sidebar button").forEach(b=>b.classList.remove("selected"));
+button.classList.add("selected");
+
+const titles={
+dashboard:"Dashboard",
+manageProducts:"Kelola Produk",
+manageOrders:"Data Pesanan",
+expenses:"Pengeluaran",
+reports:"Laporan Keuangan"
+};
+
+document.getElementById("adminTitle").innerText=titles[page];
+refreshAdmin();
+}
+
+// TAMPILKAN PRODUK
+function renderProducts(){
+const search=(document.getElementById("searchProduct").value||"").toLowerCase();
+const category=document.getElementById("categoryFilter").value;
+
+const filtered=products.filter(p=>
+p.name.toLowerCase().includes(search)&&
+(category==="Semua"||p.category===category)
+);
+
+document.getElementById("productGrid").innerHTML=
+filtered.map(p=>`
+<div class="product-card">
+    <img src="${safe(p.image)}" alt="${safe(p.name)}"
+    onerror="this.src='https://placehold.co/400x250?text=Fresh+Fruit'">
+
+    <h3>${safe(p.name)}</h3>
+    <p class="muted">${safe(p.category)}</p>
+    <p class="price">${rupiah(p.price)} / kg</p>
+    <p class="muted">Stok tersedia: ${p.stock}</p>
+
+    <button onclick="addToCart(${p.id})" ${p.stock<=0?"disabled":""}>
+        Tambah ke Keranjang
+    </button>
+</div>
+`).join("")||"<p>Produk tidak ditemukan.</p>";
+}
+
+// KERANJANG
+function addToCart(id){
+const product=products.find(p=>p.id===id);
+
+if(!product||product.stock<=0){
+alert("Stok buah habis.");
+return;
+}
+
+const item=cart.find(i=>i.id===id);
+
+if(item){
+if(item.qty>=product.stock){
+alert("Jumlah melebihi stok.");
+return;
+}
+item.qty++;
+}else{
+cart.push({id:id,qty:1});
+}
+
+saveAll();
+renderCart();
+alert("Produk ditambahkan ke keranjang.");
+}
+
+function changeQty(id,change){
+const item=cart.find(i=>i.id===id);
+const product=products.find(p=>p.id===id);
+
+if(!item||!product)return;
+
+item.qty+=change;
+
+if(item.qty<=0){
+cart=cart.filter(i=>i.id!==id);
+}else if(item.qty>product.stock){
+item.qty=product.stock;
+alert("Jumlah melebihi stok tersedia.");
+}
+
+saveAll();
+renderCart();
+}
+
+function removeCart(id){
+cart=cart.filter(i=>i.id!==id);
+saveAll();
+renderCart();
+}
+
+function cartTotal(){
+return cart.reduce((sum,item)=>{
+const p=products.find(x=>x.id===item.id);
+return sum+(p?p.price*item.qty:0);
+},0);
+}
+
+function renderCart(){
+const tbody=document.getElementById("cartTable");
+
+tbody.innerHTML=cart.map(item=>{
+const p=products.find(x=>x.id===item.id);
+if(!p)return "";
+
+return `
+<tr>
+<td>${safe(p.name)}</td>
+<td>${rupiah(p.price)}</td>
+<td>
+<button class="small" onclick="changeQty(${p.id},-1)">-</button>
+${item.qty}
+<button class="small" onclick="changeQty(${p.id},1)">+</button>
+</td>
+<td>${rupiah(p.price*item.qty)}</td>
+<td>
+<button class="small danger" onclick="removeCart(${p.id})">Hapus</button>
+</td>
+</tr>`;
+}).join("")||'<tr><td colspan="5">Keranjang masih kosong.</td></tr>';
+
+document.getElementById("cartTotal").innerText="Total: "+rupiah(cartTotal());
+}
+
+// CHECKOUT
+function renderCheckout(){
+if(cart.length===0){
+alert("Keranjang masih kosong.");
+buyerPage("products");
+return;
+}
+
+document.getElementById("checkoutSummary").innerHTML=
+cart.map(item=>{
+const p=products.find(x=>x.id===item.id);
+return p?
+`<p>${safe(p.name)} × ${item.qty} = <b>${rupiah(p.price*item.qty)}</b></p>`:"";
+}).join("");
+
+document.getElementById("checkoutTotal").innerText="Total: "+rupiah(cartTotal());
+showPaymentInfo();
+}
+
+function showPaymentInfo(){
+const method=document.getElementById("paymentMethod").value;
+let message="";
+
+if(method==="Cash / COD"){
+message="Pembayaran dilakukan secara tunai saat pesanan diterima.";
+}else if(method==="Transfer Bank"){
+message="Silakan transfer ke rekening demo FRUITÉ: Bank BCA 1234567890. Ini hanya simulasi pembayaran.";
+}else{
+message="QRIS pembayaran hanya simulasi untuk keperluan demonstrasi website.";
+}
+
+document.getElementById("paymentInfo").innerHTML=
+"<b>Informasi Pembayaran</b><p class='muted'>"+message+"</p>";
+}
+
+// BUAT PESANAN
+function placeOrder(){
+const name=document.getElementById("buyerName").value.trim();
+const phone=document.getElementById("buyerPhone").value.trim();
+const address=document.getElementById("buyerAddress").value.trim();
+const payment=document.getElementById("paymentMethod").value;
+
+if(!name||!phone||!address){
+alert("Lengkapi nama, nomor telepon, dan alamat.");
+return;
+}
+
+if(cart.length===0){
+alert("Keranjang masih kosong.");
+return;
+}
+
+for(const item of cart){
+const p=products.find(x=>x.id===item.id);
+
+if(!p||p.stock<item.qty){
+alert("Stok "+(p?p.name:"produk")+" tidak mencukupi.");
+return;
+}
+}
+
+const items=cart.map(item=>{
+const p=products.find(x=>x.id===item.id);
+return {
+id:p.id,
+name:p.name,
+price:p.price,
+qty:item.qty
+};
+});
+
+const total=items.reduce((sum,item)=>sum+item.price*item.qty,0);
+
+const order={
+id:"FR-"+Date.now(),
+name,
+phone,
+address,
+payment,
+items,
+total,
+status:"Menunggu Konfirmasi",
+date:new Date().toLocaleString("id-ID")
+};
+
+orders.push(order);
+
+items.forEach(item=>{
+const p=products.find(x=>x.id===item.id);
+p.stock-=item.qty;
+});
+
+cart=[];
+saveAll();
+
+renderProducts();
+renderCart();
+renderHistory();
+refreshAdmin();
+showReceipt(order);
+}
+
+// STRUK PEMBAYARAN
+function showReceipt(order){
+document.getElementById("rId").innerText=order.id;
+document.getElementById("rDate").innerText=order.date;
+document.getElementById("rName").innerText=order.name;
+document.getElementById("rPhone").innerText=order.phone;
+document.getElementById("rAddress").innerText=order.address;
+document.getElementById("rPayment").innerText=order.payment;
+
+document.getElementById("rItems").innerHTML=
+order.items.map(item=>`
+<div class="receipt-line">
+<span>${safe(item.name)}<br>${item.qty} × ${rupiah(item.price)}</span>
+<b>${rupiah(item.qty*item.price)}</b>
+</div>
+`).join("");
+
+document.getElementById("rTotal").innerText=rupiah(order.total);
+
+const status=document.getElementById("rStatus");
+status.innerText=order.status;
+status.className=order.status==="Selesai"?"status done":"status";
+
+buyerPage("receiptPage");
+}
+
+// RIWAYAT PEMBELI
+function renderHistory(){
+document.getElementById("buyerHistory").innerHTML=
+orders.slice().reverse().map(order=>`
+<div class="panel">
+    <h3>${safe(order.id)}</h3>
+    <p class="muted">${safe(order.date)}</p>
+    <br>
+    <p>Total: <b>${rupiah(order.total)}</b></p>
+    <p>Status:
+    <span class="${order.status==="Selesai"?"status done":"status"}">
+    ${safe(order.status)}
+    </span>
+    </p>
+    <button onclick="showReceiptById('${order.id}')">
+        Lihat Bukti Pembayaran
+    </button>
+</div>
+`).join("")||"<p>Belum ada pesanan.</p>";
+}
+
+function showReceiptById(id){
+const order=orders.find(o=>o.id===id);
+if(order)showReceipt(order);
+}
+
+// KELOLA PRODUK ADMIN
+function saveProduct(){
+const id=Number(document.getElementById("editProductId").value);
+const name=document.getElementById("productName").value.trim();
+const category=document.getElementById("productCategory").value;
+const price=Number(document.getElementById("productPrice").value);
+const stock=Number(document.getElementById("productStock").value);
+const imageUrl=document.getElementById("productImage").value.trim();
+
+if(!name||price<=0||stock<0||!Number.isFinite(stock)){
+alert("Isi data produk dengan benar.");
+return;
+}
+
+if(id){
+const p=products.find(x=>x.id===id);
+
+if(p){
+Object.assign(p,{
+name,
+category,
+price,
+stock,
+image:imageUrl||p.image
+});
+}
+
+}else{
+products.push({
+id:Date.now(),
+name,
+category,
+price,
+stock,
+image:imageUrl||"https://placehold.co/400x250?text=Fresh+Fruit"
+});
+}
+
+saveAll();
+clearProductForm();
+refreshAdmin();
+renderProducts();
+
+alert("Produk berhasil disimpan.");
+}
+
+function editProduct(id){
+const p=products.find(x=>x.id===id);
+if(!p)return;
+
+document.getElementById("editProductId").value=p.id;
+document.getElementById("productName").value=p.name;
+document.getElementById("productCategory").value=p.category;
+document.getElementById("productPrice").value=p.price;
+document.getElementById("productStock").value=p.stock;
+document.getElementById("productImage").value=p.image;
+
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function clearProductForm(){
+[
+"editProductId",
+"productName",
+"productPrice",
+"productStock",
+"productImage"
+].forEach(id=>{
+document.getElementById(id).value="";
+});
+}
+
+function deleteProduct(id){
+if(!confirm("Yakin ingin menghapus produk ini?"))return;
+
+products=products.filter(p=>p.id!==id);
+cart=cart.filter(item=>item.id!==id);
+
+saveAll();
+renderProducts();
+renderCart();
+refreshAdmin();
+}
+
+// PENGELUARAN ADMIN
+function addExpense(){
+const category=document.getElementById("expenseCategory").value;
+const description=document.getElementById("expenseDescription").value.trim();
+const amount=Number(document.getElementById("expenseValue").value);
+
+if(!description||amount<=0){
+alert("Isi keterangan dan nominal pengeluaran dengan benar.");
+return;
+}
+
+expenses.push({
+id:Date.now(),
+category,
+description,
+amount,
+date:new Date().toLocaleString("id-ID")
+});
+
+saveAll();
+
+document.getElementById("expenseDescription").value="";
+document.getElementById("expenseValue").value="";
+
+refreshAdmin();
+alert("Pengeluaran berhasil dicatat.");
+}
+
+function deleteExpense(id){
+if(!confirm("Hapus catatan pengeluaran ini?"))return;
+
+expenses=expenses.filter(e=>e.id!==id);
+
+saveAll();
+refreshAdmin();
+}
+
+// SELESAIKAN PESANAN
+function finishOrder(id){
+const order=orders.find(o=>o.id===id);
+if(!order)return;
+
+order.status="Selesai";
+
+saveAll();
+refreshAdmin();
+renderHistory();
+
+alert("Pesanan berhasil diselesaikan.");
+}
+
+// DASHBOARD DAN LAPORAN
+function refreshAdmin(){
+
+const completed=orders.filter(o=>o.status==="Selesai");
+
+const sales=completed.reduce((sum,o)=>sum+o.total,0);
+const cost=expenses.reduce((sum,e)=>sum+e.amount,0);
+const profit=sales-cost;
+
+document.getElementById("totalSales").innerText=rupiah(sales);
+document.getElementById("totalExpenses").innerText=rupiah(cost);
+document.getElementById("totalOrders").innerText=orders.length;
+document.getElementById("totalProfit").innerText=rupiah(profit);
+
+document.getElementById("reportSales").innerText=rupiah(sales);
+document.getElementById("reportCosts").innerText=rupiah(cost);
+document.getElementById("reportBalance").innerText=rupiah(profit);
+
+document.getElementById("reportOrderCount").innerText=
+"Jumlah seluruh pesanan: "+orders.length;
+
+document.getElementById("reportExpenseCount").innerText=
+"Jumlah catatan pengeluaran: "+expenses.length;
+
+document.getElementById("reportDate").innerText=
+"Tanggal laporan: "+new Date().toLocaleDateString("id-ID");
+
+// TABEL PRODUK
+document.getElementById("adminProductList").innerHTML=
+products.map(p=>`
+<tr>
+<td>${safe(p.name)}</td>
+<td>${safe(p.category)}</td>
+<td>${rupiah(p.price)}</td>
+<td>${p.stock}</td>
+<td>
+<button class="small orange" onclick="editProduct(${p.id})">Edit</button>
+<button class="small danger" onclick="deleteProduct(${p.id})">Hapus</button>
+</td>
+</tr>
+`).join("")||'<tr><td colspan="5">Belum ada produk.</td></tr>';
+
+// TABEL PESANAN
+document.getElementById("adminOrderList").innerHTML=
+orders.map(o=>`
+<tr>
+<td>${safe(o.id)}</td>
+<td>${safe(o.name)}</td>
+<td>${o.items.map(i=>safe(i.name)+" × "+i.qty).join("<br>")}</td>
+<td>${rupiah(o.total)}</td>
+<td>${safe(o.payment)}</td>
+<td>${safe(o.status)}</td>
+<td>
+${o.status!=="Selesai"
+?`<button class="small" onclick="finishOrder('${o.id}')">Selesaikan</button>`
+:"Selesai"}
+</td>
+</tr>
+`).join("")||'<tr><td colspan="7">Belum ada pesanan.</td></tr>';
+
+// TABEL PENGELUARAN
+document.getElementById("expenseHistory").innerHTML=
+expenses.map(e=>`
+<tr>
+<td>${safe(e.date)}</td>
+<td>${safe(e.category)}</td>
+<td>${safe(e.description)}</td>
+<td>${rupiah(e.amount)}</td>
+<td>
+<button class="small danger" onclick="deleteExpense(${e.id})">Hapus</button>
+</td>
+</tr>
+`).join("")||'<tr><td colspan="5">Belum ada pengeluaran.</td></tr>';
+
+// PESANAN TERBARU
+document.getElementById("recentOrders").innerHTML=
+orders.slice(-5).reverse().map(o=>`
+<tr>
+<td>${safe(o.id)}</td>
+<td>${safe(o.name)}</td>
+<td>${rupiah(o.total)}</td>
+<td>${safe(o.status)}</td>
+</tr>
+`).join("")||'<tr><td colspan="4">Belum ada transaksi.</td></tr>';
+
+renderChart();
+}
+
+// GRAFIK PENJUALAN
+function renderChart(){
+const chart=document.getElementById("salesChart");
+
+const values=orders.slice(-7).map(o=>
+o.status==="Selesai"?o.total:0
+);
+
+if(!values.length)values.push(0);
+
+const max=Math.max(...values,1);
+
+chart.innerHTML=values.map((value,index)=>`
+<div style="flex:1;text-align:center;font-size:11px;color:#777">
+    <div style="
+        height:${Math.max(4,value/max*115)}px;
+        max-width:55px;
+        margin:0 auto 8px;
+        background:#80ad80;
+        border-radius:7px 7px 0 0">
+    </div>
+    ${index+1}
+</div>
+`).join("");
+}
+
+// JALANKAN WEBSITE
+saveAll();
+renderProducts();
+renderCart();
+renderHistory();
+
+</script>
+
+</body>
+</html>
